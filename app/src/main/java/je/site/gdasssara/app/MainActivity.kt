@@ -13,7 +13,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import android.webkit.WebSettings
 
 class MainActivity : Activity() {
@@ -63,7 +62,8 @@ class MainActivity : Activity() {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
                 return try {
-                    startActivityForResult(params?.createIntent(), filePickerRequest)
+                    val intent = params?.createIntent() ?: return false
+                    startActivityForResult(intent, filePickerRequest)
                     true
                 } catch (_: Exception) {
                     fileCallback = null
@@ -77,11 +77,7 @@ class MainActivity : Activity() {
         })
         webView.loadUrl(portalUrl)
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
-            }
-        })
+
     }
 
     @Deprecated("Deprecated in Android, retained for WebView file chooser compatibility")
@@ -92,6 +88,11 @@ class MainActivity : Activity() {
             fileCallback?.onReceiveValue(result)
             fileCallback = null
         }
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onBackPressed() {
+        if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     override fun onDestroy() {
