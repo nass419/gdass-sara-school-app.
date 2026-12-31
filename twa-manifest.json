@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#176b43",
   "backgroundColor": "#f4f7f5",
   "enableNotifications": false,
-  "startUrl": "/gdass-sara.site.je/school-portal/?source=android-app",
+  "startUrl": "/gdass-sara.site.je/gdass-sara.site.je/school-portal/?source=android-app",
   "iconUrl": "https://gdass-sara.site.je/gdass-sara.site.je/wp-content/plugins/gdass-sara-core/assets/icons/gdass-icon-512.png",
   "maskableIconUrl": "https://gdass-sara.site.je/gdass-sara.site.je/wp-content/plugins/gdass-sara-core/assets/icons/gdass-icon-512.png",
   "splashScreenFadeOutDuration": 300,
