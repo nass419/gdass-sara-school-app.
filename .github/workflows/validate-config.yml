@@ -1,0 +1,19 @@
+name: Validate Android app configuration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate TWA configuration
+        run: |
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('twa-manifest.json','utf8')); const required=['packageId','host','name','startUrl','webManifestUrl','iconUrl']; for (const k of required) { if (!c[k]) throw new Error('Missing required field: '+k); } if (c.packageId !== 'je.site.gdasssara.app') throw new Error('Unexpected Android package ID'); console.log('TWA configuration JSON is valid.');"
