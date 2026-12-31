@@ -33,27 +33,45 @@ jobs:
           console.log('Local TWA configuration is valid.');
           NODE
 
-      - name: Verify live web manifest and school icons
+      - name: Diagnose and verify live web manifest
         run: |
           node <<'NODE'
-          const expectedManifest = 'https://gdass-sara.site.je/gdass-sara.site.je/gdass-sara-app.webmanifest';
+          const candidates = [
+            'https://gdass-sara.site.je/gdass-sara.site.je/?gdass_pwa_manifest=1',
+            'https://gdass-sara.site.je/gdass-sara.site.je/index.php?gdass_pwa_manifest=1',
+            'https://gdass-sara.site.je/gdass-sara.site.je/gdass-sara-app.webmanifest'
+          ];
           (async () => {
-            const response = await fetch(expectedManifest, { redirect: 'follow' });
-            if (!response.ok) throw new Error('Manifest request failed: HTTP ' + response.status);
-            const manifest = await response.json();
-            if (!manifest.name || !manifest.start_url || !manifest.icons?.length) {
-              throw new Error('Live manifest is missing required PWA fields');
+            let selected = null;
+            for (const url of candidates) {
+              try {
+                const response = await fetch(url, { redirect: 'follow', headers: { 'Accept': 'application/manifest+json, application/json' } });
+                const body = await response.text();
+                const type = response.headers.get('content-type') || '(missing)';
+                console.log('Probe:', url);
+                console.log('HTTP:', response.status, 'Final URL:', response.url, 'Content-Type:', type);
+                console.log('Body preview:', body.slice(0, 180).replace(/\\s+/g, ' '));
+                if (!response.ok) continue;
+                try {
+                  const json = JSON.parse(body);
+                  if (json.name && json.start_url && Array.isArray(json.icons)) {
+                    selected = { url, manifest: json };
+                    break;
+                  }
+                } catch (_) {}
+              } catch (error) {
+                console.log('Probe error:', String(error));
+              }
             }
-            if (!manifest.icons.some(icon => icon.sizes?.includes('192x192'))) {
-              throw new Error('Live manifest has no 192x192 icon');
-            }
-            if (!manifest.icons.some(icon => icon.sizes?.includes('512x512'))) {
-              throw new Error('Live manifest has no 512x512 icon');
-            }
+            if (!selected) throw new Error('No candidate returned a valid PWA JSON manifest. Check WordPress plugin query-var/template_redirect handling and hosting rewrite/cache rules.');
+            const manifest = selected.manifest;
+            if (!manifest.icons.some(icon => icon.sizes?.includes('192x192'))) throw new Error('Live manifest has no 192x192 icon');
+            if (!manifest.icons.some(icon => icon.sizes?.includes('512x512'))) throw new Error('Live manifest has no 512x512 icon');
             for (const icon of manifest.icons) {
               const iconResponse = await fetch(icon.src, { method: 'HEAD', redirect: 'follow' });
               if (!iconResponse.ok) throw new Error('Icon failed: ' + icon.src + ' HTTP ' + iconResponse.status);
             }
+            console.log('SUCCESS: Valid manifest found at', selected.url);
             console.log('Live manifest and declared icons are reachable.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
