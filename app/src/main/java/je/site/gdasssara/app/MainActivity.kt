@@ -56,6 +56,56 @@ class MainActivity : Activity() {
                 }
                 return true
             }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                val pageUrl = url ?: return
+                // App-only presentation layer: the website files and backend are never modified.
+                val isPortalHomeOrLogin = pageUrl.contains("/school-portal", ignoreCase = true) &&
+                    (pageUrl.trimEnd('/').endsWith("school-portal", ignoreCase = true) ||
+                     pageUrl.contains("login", ignoreCase = true) ||
+                     pageUrl.contains("signin", ignoreCase = true) ||
+                     pageUrl.contains("sign-in", ignoreCase = true))
+                if (!isPortalHomeOrLogin) return
+                val css = """
+                    :root { color-scheme: light; }
+                    html, body { min-height:100%; background:#f3f7f4 !important; }
+                    body { color:#18352a !important; font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important; }
+                    h1,h2,h3 { color:#145b3b !important; letter-spacing:-.02em; }
+                    a { color:#176b43; }
+                    input:not([type=checkbox]):not([type=radio]):not([type=submit]),
+                    select, textarea {
+                      box-sizing:border-box; max-width:100%; min-height:46px;
+                      border:1px solid #d5e2d9 !important; border-radius:12px !important;
+                      background:#fff !important; padding:11px 13px !important;
+                      color:#18352a !important; outline:none;
+                    }
+                    input:focus, select:focus, textarea:focus {
+                      border-color:#238457 !important; box-shadow:0 0 0 3px rgba(35,132,87,.13) !important;
+                    }
+                    button, input[type=submit], input[type=button], .button, .btn,
+                    [role=button] {
+                      border-radius:12px !important; font-weight:650 !important;
+                      box-shadow:0 4px 12px rgba(20,91,59,.12);
+                    }
+                    form, .login, .login-form, .login-container, .card, .portal-card,
+                    .auth-card, .form-container {
+                      border-radius:18px !important;
+                    }
+                    img { max-width:100%; height:auto; }
+                    @media (max-width:600px) {
+                      body { font-size:15px !important; }
+                      h1 { font-size:1.65rem !important; }
+                      form, .login, .login-form, .login-container, .card, .portal-card,
+                      .auth-card, .form-container { margin-left:auto !important; margin-right:auto !important; }
+                    }
+                """.trimIndent()
+                val encoded = android.util.Base64.encodeToString(css.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+                view?.evaluateJavascript(
+                    "(function(){if(document.getElementById('gdass-app-style'))return;var s=document.createElement('style');s.id='gdass-app-style';s.textContent=atob('$encoded');document.head.appendChild(s);})();",
+                    null
+                )
+            }
         }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
