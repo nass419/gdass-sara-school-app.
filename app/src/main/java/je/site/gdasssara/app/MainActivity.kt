@@ -69,40 +69,56 @@ class MainActivity : Activity() {
                 if (!isPortalHomeOrLogin) return
                 val css = """
                     :root { color-scheme: light; }
-                    html, body { min-height:100%; background:#f3f7f4 !important; }
-                    body { color:#18352a !important; font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important; }
+                    html, body { min-height:100%; background:#f3f6f3 !important; }
+                    body {
+                      margin:0 !important; color:#18251f !important;
+                      font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important;
+                    }
+                    /* GDASS green school identity, scoped to the portal entry/login screen. */
+                    header, .site-header, .portal-header, .login-header, .auth-header,
+                    .school-header, .school-brand, .portal-brand, .login-brand {
+                      background:#0d4f32 !important; color:#fff !important;
+                    }
                     h1,h2,h3 { color:#145b3b !important; letter-spacing:-.02em; }
-                    a { color:#176b43; }
+                    a { color:#145b3b; }
+                    img { max-width:100%; height:auto; }
                     input:not([type=checkbox]):not([type=radio]):not([type=submit]),
                     select, textarea {
-                      box-sizing:border-box; max-width:100%; min-height:46px;
-                      border:1px solid #d5e2d9 !important; border-radius:12px !important;
-                      background:#fff !important; padding:11px 13px !important;
-                      color:#18352a !important; outline:none;
+                      box-sizing:border-box; width:100%; max-width:100%; min-height:48px;
+                      border:1px solid #d4ded8 !important; border-radius:12px !important;
+                      background:#fff !important; padding:12px 14px !important;
+                      color:#18352a !important; outline:none; font-size:16px !important;
                     }
                     input:focus, select:focus, textarea:focus {
-                      border-color:#238457 !important; box-shadow:0 0 0 3px rgba(35,132,87,.13) !important;
+                      border-color:#238457 !important;
+                      box-shadow:0 0 0 3px rgba(35,132,87,.13) !important;
                     }
                     button, input[type=submit], input[type=button], .button, .btn,
                     [role=button] {
-                      border-radius:12px !important; font-weight:650 !important;
+                      min-height:48px; border-radius:12px !important;
+                      font-weight:650 !important; background-color:#0d5637;
                       box-shadow:0 4px 12px rgba(20,91,59,.12);
                     }
-                    form, .login, .login-form, .login-container, .card, .portal-card,
+                    form:has(input[type=password]) {
+                      box-sizing:border-box; width:100%; max-width:100%;
+                      background:#fff !important; padding:24px !important;
+                      border-radius:0 0 20px 20px !important;
+                    }
+                    .login, .login-form, .login-container, .card, .portal-card,
                     .auth-card, .form-container {
                       border-radius:18px !important;
                     }
-                    img { max-width:100%; height:auto; }
                     @media (max-width:600px) {
                       body { font-size:15px !important; }
                       h1 { font-size:1.65rem !important; }
-                      form, .login, .login-form, .login-container, .card, .portal-card,
-                      .auth-card, .form-container { margin-left:auto !important; margin-right:auto !important; }
+                      form:has(input[type=password]) { padding:20px !important; }
+                      input:not([type=checkbox]):not([type=radio]):not([type=submit]),
+                      select, textarea { font-size:16px !important; }
                     }
                 """.trimIndent()
                 val encoded = android.util.Base64.encodeToString(css.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
                 view?.evaluateJavascript(
-                    "(function(){if(document.getElementById('gdass-app-style'))return;var s=document.createElement('style');s.id='gdass-app-style';s.textContent=atob('$encoded');document.head.appendChild(s);})();",
+                    "(function(){if(document.getElementById('gdass-app-style'))return;var s=document.createElement('style');s.id='gdass-app-style';s.textContent=atob('$encoded');document.head.appendChild(s);var f=Array.from(document.forms).find(function(x){return x.querySelector('input[type=password]');});if(f)f.classList.add('gdass-app-login-form');})();",
                     null
                 )
             }
